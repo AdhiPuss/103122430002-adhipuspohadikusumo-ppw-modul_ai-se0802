@@ -125,3 +125,13 @@ Content-Type: application/json
 
 ### G4. Hapus kategori yang masih punya produk (harus 400)
 DELETE {{baseUrl}}/categories/{{categoryId}}
+
+#### Uji manual
+GET http://localhost:3001/products?skip=0&take=10
+Authorization: Bearer <token>
+
+GET http://localhost:3001/products?lowStock=true
+Authorization: Bearer <token>
+
+GET http://localhost:3001/products?take=101
+Authorization: Bearer <token>
