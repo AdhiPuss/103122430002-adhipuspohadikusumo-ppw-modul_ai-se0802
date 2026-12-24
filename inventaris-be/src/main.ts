@@ -8,7 +8,13 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
-  app.enableCors({ origin: 'http://localhost:5173' });
+  const allowedOrigins = (
+  process.env.CORS_ORIGIN ?? 'http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim());
+
+  app.enableCors({ origin: allowedOrigins });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -18,6 +24,7 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(3001);
+  const port = Number(process.env.PORT ?? 3001);
+  await app.listen(port, '0.0.0.0');
 }
 bootstrap();
