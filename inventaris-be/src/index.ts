@@ -2,17 +2,17 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import express from 'express';
-import { default as helmet } from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
 const expressApp = express();
+const helmetMiddleware = (await import('helmet')).default;
 const app = await NestFactory.create(
   AppModule,
   new ExpressAdapter(expressApp),
 );
 
-app.use(helmet());
+app.use(helmetMiddleware());
 
 const allowedOrigins = (
   process.env.CORS_ORIGIN ?? 'http://localhost:5173'
