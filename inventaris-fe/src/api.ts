@@ -94,4 +94,9 @@ export const api = {
     }),
   deleteProduct: (id: string) =>
     request<void>(`/products/${id}`, { method: "DELETE" }),
+  analyzeInventory: (question: string) =>
+  request<{ answer: string; generatedAt: string }>('/ai/inventory-analysis', {
+    method: 'POST',
+    body: JSON.stringify({ question }),
+  }),
 };

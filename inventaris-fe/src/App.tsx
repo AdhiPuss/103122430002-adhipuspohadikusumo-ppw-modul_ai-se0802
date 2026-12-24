@@ -34,6 +34,11 @@ function Inventory({
   email: string | null;
   onLogout: () => void;
 }) {
+  const [aiQuestion, setAiQuestion] = useState(
+  'Produk apa yang paling perlu segera di-restock?',
+);
+  const [aiAnswer, setAiAnswer] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
@@ -138,6 +143,22 @@ function Inventory({
       await loadCategories();
     } catch (err) {
       setError(toMessage(err));
+    }
+  }
+
+  async function handleAiAnalysis(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    setAiAnswer('');
+    setAiLoading(true);
+
+    try {
+      const result = await api.analyzeInventory(aiQuestion);
+      setAiAnswer(result.answer);
+    } catch (err) {
+      setError(toMessage(err));
+    } finally {
+      setAiLoading(false);
     }
   }
 
@@ -273,6 +294,30 @@ function Inventory({
             )}
           </div>
         </form>
+      </section>
+
+      <section className="card">
+        <h2>Analisis Stok dengan Gemini</h2>
+
+        <form className="row" onSubmit={handleAiAnalysis}>
+          <input
+            required
+            minLength={3}
+            maxLength={500}
+            value={aiQuestion}
+            onChange={(e) => setAiQuestion(e.target.value)}
+            placeholder="Tanyakan sesuatu tentang stok inventaris..."
+          />
+          <button type="submit" disabled={aiLoading}>
+            {aiLoading ? 'Menganalisis...' : 'Tanya Gemini'}
+          </button>
+        </form>
+
+        {aiAnswer && (
+          <p style={{ whiteSpace: 'pre-wrap' }}>
+            {aiAnswer}
+          </p>
+        )}
       </section>
 
       <section className="card">
